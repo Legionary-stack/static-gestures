@@ -2,6 +2,7 @@
 
 import pytest
 
+from static_gestures import pose
 from static_gestures.pose import Gesture, Point, PoseRecognizer
 
 WIDTH = 640
@@ -44,6 +45,48 @@ def test_pose_rules(
         _hand(folded, pinch=pinch), WIDTH, HEIGHT
     )
     assert result is expected
+
+
+@pytest.mark.parametrize(
+    ("angle", "expected"),
+    [
+        (120.0, Gesture.FIST),
+        (155.0, Gesture.OPEN_PALM),
+    ],
+)
+def test_finger_angle_thresholds(
+    angle: float, expected: Gesture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Проверить сравнение с порогами без погрешности расчёта угла."""
+    monkeypatch.setattr(pose, "_joint_angle", lambda *_points: angle)
+    points = _hand((False, False, False, False))
+    assert PoseRecognizer().recognize(points, WIDTH, HEIGHT) is expected
+
+
+@pytest.mark.parametrize(
+    ("ratio", "expected"),
+    [
+        (0.25, Gesture.PINCH),
+        (0.50, Gesture.OPEN_PALM),
+    ],
+)
+def test_thumb_distance_thresholds(ratio: float, expected: Gesture) -> None:
+    """Изменить расстояние между кончиками пальцев при прямой кисти."""
+    points = list(_hand((False, False, False, False)))
+    palm_width = points[17][0] - points[5][0]
+    index_x, index_y = points[8]
+    points[4] = (index_x - ratio * palm_width, index_y)
+    assert PoseRecognizer().recognize(points, WIDTH, HEIGHT) is expected
+
+
+def test_minimum_palm_width() -> None:
+    """Распознать открытую ладонь при ширине ровно 10 пикселей."""
+    points = list(_hand((False, False, False, False)))
+    little_finger_x = points[5][0] + 10 / WIDTH
+    points[17:21] = [(little_finger_x, y) for _, y in points[17:21]]
+    assert (
+        PoseRecognizer().recognize(points, WIDTH, HEIGHT) is Gesture.OPEN_PALM
+    )
 
 
 def test_translation_and_scale() -> None:
