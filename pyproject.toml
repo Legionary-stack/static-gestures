@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "static-gestures"
+version = "0.1.0"
+description = "Распознавание статических жестов кисти по ключевым точкам"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mediapipe==0.10.21",
+    "numpy==1.26.4",
+    "opencv-contrib-python==4.11.0.86",
+]
+
+[project.optional-dependencies]
+dev = ["black>=25", "flake8>=7", "isort>=6", "mypy>=1.14", "pytest>=8"]
+
+[project.scripts]
+static-gestures = "static_gestures.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+static_gestures = ["assets/*.task"]
+
+[tool.black]
+line-length = 79
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["mediapipe", "mediapipe.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

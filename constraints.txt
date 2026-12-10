@@ -1,0 +1,4 @@
+# MediaPipe 0.10.21 requires JAX. These releases ship for macOS Intel/ARM and Windows x64.
+jax==0.4.38
+jaxlib==0.4.38
+scipy==1.15.3
